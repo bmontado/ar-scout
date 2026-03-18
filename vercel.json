@@ -1,6 +1,4 @@
 {
-    "buildCommand": "",
-    "outputDirectory": "public",
     "rewrites": [
         { "source": "/api/sc/(.*)", "destination": "/api/sc/$1" }
     ]
