@@ -1,0 +1,1911 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A&R Scout Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', sans-serif;
+            background: #0a0a0f;
+            color: #e5e7eb;
+            overflow-x: hidden;
+        }
+
+        /* Top Bar */
+        .top-bar {
+            background: #12121a;
+            border-bottom: 1px solid #27272f;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #8b5cf6;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .logo-icon {
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, #8b5cf6, #ec4899);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+            color: white;
+        }
+
+        .status-bar {
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+        }
+
+        .status-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.875rem;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #10b981;
+            animation: pulse 2s infinite;
+        }
+
+        .status-dot.disconnected {
+            background: #ef4444;
+            animation: none;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .loading-indicator {
+            font-size: 0.875rem;
+            color: #9ca3af;
+        }
+
+        /* Controls Bar */
+        .controls-bar {
+            background: #12121a;
+            border-bottom: 1px solid #27272f;
+            padding: 1.5rem 2rem;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            align-items: end;
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .control-group label {
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            color: #9ca3af;
+            letter-spacing: 0.05em;
+        }
+
+        .search-input, .select-input {
+            background: #1f1f27;
+            border: 1px solid #27272f;
+            border-radius: 6px;
+            padding: 0.75rem 1rem;
+            color: #e5e7eb;
+            font-size: 0.9375rem;
+            transition: all 0.2s;
+        }
+
+        .search-input:focus, .select-input:focus {
+            outline: none;
+            border-color: #8b5cf6;
+            box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.1);
+        }
+
+        .btn {
+            background: #8b5cf6;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            padding: 0.75rem 1.5rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 0.9375rem;
+        }
+
+        .btn:hover {
+            background: #7c3aed;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(139, 92, 246, 0.3);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        /* Stats Cards */
+        .stats-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            padding: 2rem;
+        }
+
+        .stat-card {
+            background: #12121a;
+            border: 1px solid #27272f;
+            border-radius: 12px;
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .stat-label {
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            color: #9ca3af;
+            letter-spacing: 0.05em;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #8b5cf6;
+        }
+
+        .stat-detail {
+            font-size: 0.875rem;
+            color: #9ca3af;
+        }
+
+        .stat-detail.positive {
+            color: #10b981;
+        }
+
+        /* Main Content */
+        .container {
+            padding: 0 2rem 2rem;
+            max-width: 100%;
+            overflow-x: auto;
+        }
+
+        .table-wrapper {
+            background: #12121a;
+            border: 1px solid #27272f;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9375rem;
+        }
+
+        thead {
+            background: #0a0a0f;
+            border-bottom: 1px solid #27272f;
+        }
+
+        th {
+            padding: 1rem;
+            text-align: left;
+            font-weight: 600;
+            color: #9ca3af;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 0.05em;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        th:hover {
+            background: #1f1f27;
+        }
+
+        td {
+            padding: 1rem;
+            border-bottom: 1px solid #27272f;
+        }
+
+        tbody tr {
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+
+        tbody tr:hover {
+            background: #1f1f27;
+        }
+
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .artist-cell {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .artist-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 6px;
+            background: #27272f;
+            flex-shrink: 0;
+            overflow: hidden;
+        }
+
+        .artist-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .artist-info {
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+
+        .artist-name {
+            font-weight: 600;
+            color: #e5e7eb;
+        }
+
+        .artist-meta {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.8125rem;
+        }
+
+        .country-flag {
+            font-size: 1rem;
+        }
+
+        .genre-tags {
+            display: flex;
+            gap: 0.25rem;
+            flex-wrap: wrap;
+        }
+
+        .genre-tag {
+            background: #27272f;
+            color: #9ca3af;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 0.375rem 0.75rem;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+
+        .badge-upcoming {
+            background: rgba(59, 130, 246, 0.1);
+            color: #3b82f6;
+        }
+
+        .badge-emerging {
+            background: rgba(139, 92, 246, 0.1);
+            color: #8b5cf6;
+        }
+
+        .badge-established {
+            background: rgba(34, 197, 94, 0.1);
+            color: #22c55e;
+        }
+
+        .badge-major {
+            background: rgba(236, 72, 153, 0.1);
+            color: #ec4899;
+        }
+
+        .badge-steady {
+            background: rgba(96, 165, 250, 0.1);
+            color: #60a5fa;
+        }
+
+        .badge-stable {
+            background: rgba(107, 114, 128, 0.1);
+            color: #d1d5db;
+        }
+
+        .badge-accelerating {
+            background: rgba(34, 197, 94, 0.1);
+            color: #10b981;
+        }
+
+        .metric-cell {
+            text-align: right;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .metric-value {
+            display: block;
+            font-weight: 600;
+            color: #e5e7eb;
+        }
+
+        .metric-delta {
+            font-size: 0.8125rem;
+            color: #9ca3af;
+            margin-top: 0.25rem;
+        }
+
+        .delta-positive {
+            color: #10b981;
+        }
+
+        .delta-negative {
+            color: #ef4444;
+        }
+
+        .growth-cell {
+            text-align: right;
+        }
+
+        .growth-value {
+            font-weight: 600;
+            font-size: 1.125rem;
+        }
+
+        .growth-positive {
+            color: #10b981;
+        }
+
+        .growth-negative {
+            color: #ef4444;
+        }
+
+        .checkbox-cell {
+            width: 40px;
+        }
+
+        .checkbox-cell input {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+            accent-color: #8b5cf6;
+        }
+
+        /* Detail Panel */
+        .detail-panel {
+            position: fixed;
+            right: 0;
+            top: 0;
+            width: 500px;
+            height: 100vh;
+            background: #12121a;
+            border-left: 1px solid #27272f;
+            overflow-y: auto;
+            transform: translateX(100%);
+            transition: transform 0.3s ease;
+            z-index: 200;
+        }
+
+        .detail-panel.active {
+            transform: translateX(0);
+        }
+
+        @media (max-width: 768px) {
+            .detail-panel {
+                width: 100%;
+            }
+        }
+
+        .detail-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid #27272f;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+
+        .detail-close {
+            background: none;
+            border: none;
+            color: #9ca3af;
+            cursor: pointer;
+            font-size: 1.5rem;
+            padding: 0;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 6px;
+            transition: all 0.2s;
+        }
+
+        .detail-close:hover {
+            background: #1f1f27;
+            color: #e5e7eb;
+        }
+
+        .detail-content {
+            padding: 1.5rem;
+        }
+
+        .detail-artist-info {
+            display: flex;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .detail-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 8px;
+            background: #27272f;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+
+        .detail-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .detail-artist-meta {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .detail-name {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #e5e7eb;
+        }
+
+        .detail-meta-row {
+            font-size: 0.875rem;
+            color: #9ca3af;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .detail-section {
+            margin-bottom: 2rem;
+        }
+
+        .detail-section-title {
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: #9ca3af;
+            letter-spacing: 0.05em;
+            margin-bottom: 1rem;
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+        }
+
+        .metric-box {
+            background: #1f1f27;
+            border: 1px solid #27272f;
+            border-radius: 8px;
+            padding: 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .metric-box-label {
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            color: #9ca3af;
+        }
+
+        .metric-box-value {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #8b5cf6;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .metric-box-delta {
+            font-size: 0.8125rem;
+            color: #9ca3af;
+        }
+
+        .chart-container {
+            background: #1f1f27;
+            border: 1px solid #27272f;
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        canvas {
+            max-width: 100%;
+            height: auto;
+        }
+
+        .songs-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .song-item {
+            display: flex;
+            gap: 1rem;
+            padding: 1rem;
+            background: #1f1f27;
+            border-radius: 8px;
+            border: 1px solid #27272f;
+        }
+
+        .song-image {
+            width: 60px;
+            height: 60px;
+            border-radius: 6px;
+            background: #27272f;
+            flex-shrink: 0;
+            overflow: hidden;
+        }
+
+        .song-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .song-info {
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+            flex: 1;
+        }
+
+        .song-name {
+            font-weight: 600;
+            color: #e5e7eb;
+            font-size: 0.9375rem;
+        }
+
+        .song-credit {
+            font-size: 0.8125rem;
+            color: #9ca3af;
+        }
+
+        .notes-textarea {
+            width: 100%;
+            min-height: 100px;
+            background: #1f1f27;
+            border: 1px solid #27272f;
+            border-radius: 8px;
+            padding: 0.75rem 1rem;
+            color: #e5e7eb;
+            font-family: inherit;
+            font-size: 0.875rem;
+            resize: vertical;
+            transition: all 0.2s;
+        }
+
+        .notes-textarea:focus {
+            outline: none;
+            border-color: #8b5cf6;
+            box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.1);
+        }
+
+        .detail-link {
+            display: inline-block;
+            color: #8b5cf6;
+            text-decoration: none;
+            font-size: 0.9375rem;
+            font-weight: 600;
+            padding: 0.75rem 1.5rem;
+            background: #1f1f27;
+            border: 1px solid #27272f;
+            border-radius: 6px;
+            margin-top: 1rem;
+            transition: all 0.2s;
+        }
+
+        .detail-link:hover {
+            border-color: #8b5cf6;
+            color: #a78bfa;
+        }
+
+        /* Overlay */
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+            z-index: 150;
+        }
+
+        .overlay.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        /* Compare Bar */
+        .compare-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: #12121a;
+            border-top: 1px solid #27272f;
+            padding: 1rem 2rem;
+            display: none;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 100;
+        }
+
+        .compare-bar.active {
+            display: flex;
+        }
+
+        .compare-info {
+            color: #9ca3af;
+            font-size: 0.9375rem;
+        }
+
+        /* Modal */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 300;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: #12121a;
+            border: 1px solid #27272f;
+            border-radius: 12px;
+            padding: 2rem;
+            width: 90%;
+            max-width: 900px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .modal-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #e5e7eb;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            color: #9ca3af;
+            cursor: pointer;
+            font-size: 1.5rem;
+            padding: 0;
+        }
+
+        .compare-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+
+        .compare-artist {
+            border: 1px solid #27272f;
+            border-radius: 8px;
+            padding: 1.5rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .controls-bar {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .detail-panel {
+                width: 100%;
+            }
+
+            .metrics-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .top-bar {
+                padding: 1rem;
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .status-bar {
+                width: 100%;
+                gap: 1rem;
+            }
+
+            .controls-bar {
+                grid-template-columns: 1fr;
+                padding: 1rem;
+            }
+
+            .stats-container {
+                grid-template-columns: 1fr;
+                padding: 1rem;
+            }
+
+            .container {
+                padding: 0 1rem 1rem;
+            }
+
+            table {
+                font-size: 0.8125rem;
+            }
+
+            th, td {
+                padding: 0.75rem 0.5rem;
+            }
+
+            .artist-cell {
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+
+            .artist-info {
+                gap: 0.125rem;
+            }
+
+            .artist-avatar {
+                width: 32px;
+                height: 32px;
+            }
+
+            .metric-cell {
+                font-size: 0.875rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Top Bar -->
+    <div class="top-bar">
+        <div class="logo">
+            <div class="logo-icon">♫</div>
+            <span>A&R Scout</span>
+        </div>
+        <div class="status-bar">
+            <div class="status-item">
+                <div class="status-dot" id="api-status"></div>
+                <span id="api-status-text">Connecting...</span>
+            </div>
+            <div class="loading-indicator" id="loading-indicator"></div>
+        </div>
+    </div>
+
+    <!-- Controls Bar -->
+    <div class="controls-bar">
+        <div class="control-group">
+            <label>Search Artists</label>
+            <div style="display: flex; gap: 0.5rem;">
+                <input type="text" class="search-input" id="search-input" placeholder="Enter artist or producer name...">
+                <button class="btn" id="search-btn" style="flex-shrink: 0;">Add</button>
+            </div>
+        </div>
+
+        <div class="control-group">
+            <label>Country</label>
+            <select class="select-input" id="country-filter">
+                <option value="">All Countries</option>
+                <option value="AR">Argentina</option>
+                <option value="UY">Uruguay</option>
+                <option value="CO">Colombia</option>
+                <option value="PR">Puerto Rico</option>
+                <option value="PA">Panama</option>
+                <option value="DO">Rep. Dominicana</option>
+                <option value="MX">Mexico</option>
+                <option value="CL">Chile</option>
+            </select>
+        </div>
+
+        <div class="control-group">
+            <label>Sort By</label>
+            <select class="select-input" id="sort-dropdown">
+                <option value="spotify">Spotify Followers</option>
+                <option value="youtube">YouTube Subs</option>
+                <option value="tiktok">TikTok Followers</option>
+                <option value="growth">Growth %</option>
+            </select>
+        </div>
+
+        <div class="control-group">
+            <label>Period</label>
+            <select class="select-input" id="period-dropdown">
+                <option value="7">Last 7 Days</option>
+                <option value="14">Last 14 Days</option>
+                <option value="30">Last 30 Days</option>
+            </select>
+        </div>
+
+        <div class="control-group" style="justify-content: flex-end;">
+            <button class="btn" id="load-all-btn">Load All Data</button>
+        </div>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="stats-container">
+        <div class="stat-card">
+            <div class="stat-label">Total Artists Tracked</div>
+            <div class="stat-value" id="total-artists">0</div>
+            <div class="stat-detail" id="artists-detail"></div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-label">Avg Growth %</div>
+            <div class="stat-value" id="avg-growth">0%</div>
+            <div class="stat-detail">Last 30 days</div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-label">Top Grower</div>
+            <div class="stat-value" id="top-grower">—</div>
+            <div class="stat-detail" id="top-grower-detail">No data</div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-label">API Quota</div>
+            <div class="stat-value" id="api-quota">—</div>
+            <div class="stat-detail" id="quota-detail">Requests remaining</div>
+        </div>
+    </div>
+
+    <!-- Main Table -->
+    <div class="container">
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th style="width: 40px;">
+                            <input type="checkbox" id="select-all-checkbox">
+                        </th>
+                        <th style="width: 30px;">#</th>
+                        <th>Artist</th>
+                        <th>Stage</th>
+                        <th>Growth</th>
+                        <th>Spotify</th>
+                        <th>YouTube</th>
+                        <th>TikTok</th>
+                        <th>Growth %</th>
+                        <th style="width: 60px;">Songs</th>
+                    </tr>
+                </thead>
+                <tbody id="artists-table-body">
+                    <tr>
+                        <td colspan="10" style="text-align: center; padding: 2rem; color: #9ca3af;">
+                            No artists added yet. Search and add artists to get started.
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Overlay -->
+    <div class="overlay" id="overlay"></div>
+
+    <!-- Detail Panel -->
+    <div class="detail-panel" id="detail-panel">
+        <div class="detail-header">
+            <h2>Artist Details</h2>
+            <button class="detail-close" id="detail-close">✕</button>
+        </div>
+        <div class="detail-content" id="detail-content">
+            <!-- Content loaded dynamically -->
+        </div>
+    </div>
+
+    <!-- Compare Bar -->
+    <div class="compare-bar" id="compare-bar">
+        <div class="compare-info">
+            <span id="compare-count">0</span> artists selected
+        </div>
+        <button class="btn" id="compare-btn">Compare</button>
+    </div>
+
+    <!-- Compare Modal -->
+    <div class="modal" id="compare-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Artist Comparison</h2>
+                <button class="modal-close" id="compare-modal-close">✕</button>
+            </div>
+            <div class="compare-content" id="compare-content">
+                <!-- Content loaded dynamically -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // API Configuration — proxy handles auth, avoids CORS
+        const API_BASE = window.location.origin + '/api/sc';
+        const API_HEADERS = {};
+
+        // Application State
+        const app = {
+            artists: [],
+            trackedArtists: new Map(),
+            cache: new Map(),
+            selectedArtists: new Set(),
+            quotaRemaining: null,
+            loading: false,
+            currentPeriod: 30,
+
+            countryFlags: {
+                'AR': '🇦🇷', 'UY': '🇺🇾', 'CO': '🇨🇴', 'PR': '🇵🇷',
+                'MX': '🇲🇽', 'CL': '🇨🇱', 'BR': '🇧🇷', 'PE': '🇵🇪',
+                'PA': '🇵🇦', 'DO': '🇩🇴'
+            },
+
+            stageColors: {
+                'upcoming': 'badge-upcoming',
+                'emerging': 'badge-emerging',
+                'established': 'badge-established',
+                'major': 'badge-major'
+            },
+
+            growthColors: {
+                'steady': 'badge-steady',
+                'stable': 'badge-stable',
+                'accelerating': 'badge-accelerating'
+            }
+        };
+
+        // Seed producers — verified against Soundcharts API
+        const SEED_PRODUCERS = [
+            // Argentina (verified: correct matches)
+            { name: 'Bizarrap', region: 'AR', role: 'producer' },
+            { name: 'Big One', region: 'AR', role: 'producer' },
+            { name: 'Asan', region: 'AR', role: 'producer' },
+            { name: 'Omar Varela', region: 'AR', role: 'producer' },
+            { name: 'Club Hats', region: 'AR', role: 'producer' },
+            { name: 'Tatool', region: 'AR', role: 'producer' },
+            { name: 'Nico Cotton', region: 'AR', role: 'producer' },
+            { name: 'Zecca', region: 'AR', role: 'producer' },
+            { name: 'DT.Bilardo', region: 'AR', role: 'producer' },
+
+            // Uruguay / Rio de la Plata
+            { name: 'Cardellino', region: 'UY', role: 'producer' },
+
+            // Colombia (verified: correct matches)
+            { name: 'Ovy On The Drums', region: 'CO', role: 'producer' },
+            { name: 'Sky Rompiendo', region: 'CO', role: 'producer' },
+
+            // Panama (Dímelo Flow is PA not CO)
+            { name: 'Dímelo Flow', region: 'PA', role: 'producer' },
+
+            // Puerto Rico (verified: correct matches)
+            { name: 'Tainy', region: 'PR', role: 'producer' },
+            { name: 'Caleb Calloway', region: 'PR', role: 'producer' },
+            { name: 'Hydro', region: 'PR', role: 'producer' },
+            { name: 'KEVVO', region: 'PR', role: 'producer' },
+            { name: 'Nely El Arma Secreta', region: 'PR', role: 'producer' },
+            { name: 'Chris Jedi', region: 'PR', role: 'producer' },
+            { name: 'Gaby Music', region: 'PR', role: 'producer' },
+            { name: 'Subelo NEO', region: 'PR', role: 'producer' },
+            { name: 'Luny Tunes', region: 'DO', role: 'producer' },
+
+            // Mexico (verified)
+            { name: 'Edgar Barrera', region: 'MX', role: 'producer' },
+            { name: 'Cris Chil', region: 'MX', role: 'producer' },
+            { name: 'Mafi', region: 'MX', role: 'producer' },
+
+            // Chile (verified)
+            { name: 'Polimá Westcoast', region: 'CL', role: 'producer' },
+            { name: 'Ceaese', region: 'CL', role: 'producer' },
+        ];
+
+        // Rate Limiter
+        class RateLimiter {
+            constructor(minDelay = 100) {
+                this.minDelay = minDelay;
+                this.lastCallTime = 0;
+            }
+
+            async execute(fn) {
+                const now = Date.now();
+                const timeSinceLastCall = now - this.lastCallTime;
+                const delay = Math.max(0, this.minDelay - timeSinceLastCall);
+
+                if (delay > 0) {
+                    await new Promise(resolve => setTimeout(resolve, delay));
+                }
+
+                this.lastCallTime = Date.now();
+                return fn();
+            }
+        }
+
+        const rateLimiter = new RateLimiter(100);
+
+        // API Calls
+        async function apiCall(endpoint) {
+            try {
+                const response = await rateLimiter.execute(() =>
+                    fetch(`${API_BASE}${endpoint}`, {
+                        method: 'GET',
+                        headers: API_HEADERS
+                    })
+                );
+
+                if (!response.ok) {
+                    throw new Error(`API Error: ${response.status}`);
+                }
+
+                const quota = response.headers.get('x-quota-remaining');
+                if (quota) {
+                    app.quotaRemaining = parseInt(quota);
+                    updateStats();
+                }
+
+                return await response.json();
+            } catch (error) {
+                console.error('API Error:', error);
+                updateApiStatus(false);
+                throw error;
+            }
+        }
+
+        async function searchArtist(query) {
+            const cacheKey = `search_${query}`;
+            if (app.cache.has(cacheKey)) {
+                return app.cache.get(cacheKey);
+            }
+
+            try {
+                const result = await apiCall(`/artist/search/${encodeURIComponent(query)}?limit=20`);
+                app.cache.set(cacheKey, result);
+                return result;
+            } catch (error) {
+                console.error('Search failed:', error);
+                return { items: [] };
+            }
+        }
+
+        async function getAudienceData(uuid, platform) {
+            const startDate = getDateString(app.currentPeriod);
+            const cacheKey = `${uuid}_${platform}_${startDate}`;
+
+            if (app.cache.has(cacheKey)) {
+                return app.cache.get(cacheKey);
+            }
+
+            try {
+                const result = await apiCall(`/artist/${uuid}/audience/${platform}?startDate=${startDate}`);
+                app.cache.set(cacheKey, result);
+                return result;
+            } catch (error) {
+                console.error(`Failed to get ${platform} data:`, error);
+                return { items: [] };
+            }
+        }
+
+        async function getSongs(uuid) {
+            const cacheKey = `songs_${uuid}`;
+            if (app.cache.has(cacheKey)) {
+                return app.cache.get(cacheKey);
+            }
+
+            try {
+                const result = await apiCall(`/artist/${uuid}/songs?limit=10`);
+                app.cache.set(cacheKey, result);
+                return result;
+            } catch (error) {
+                console.error('Failed to get songs:', error);
+                return { items: [] };
+            }
+        }
+
+        // Utility Functions
+        function getDateString(daysBack) {
+            const date = new Date();
+            date.setDate(date.getDate() - daysBack);
+            return date.toISOString().split('T')[0];
+        }
+
+        function calculateGrowth(data, metricKey) {
+            if (!data || data.length < 2) return 0;
+
+            const sorted = data.sort((a, b) => new Date(a.date) - new Date(b.date));
+            const earliest = sorted[0][metricKey] || 0;
+            const latest = sorted[sorted.length - 1][metricKey] || 0;
+
+            if (earliest === 0) return 0;
+            return ((latest - earliest) / earliest) * 100;
+        }
+
+        function formatNumber(num) {
+            if (!num) return '0';
+            if (num >= 1000000) return (num / 1000000).toFixed(1) + 'M';
+            if (num >= 1000) return (num / 1000).toFixed(1) + 'K';
+            return num.toString();
+        }
+
+        function updateApiStatus(connected = true) {
+            const dot = document.getElementById('api-status');
+            const text = document.getElementById('api-status-text');
+
+            if (connected) {
+                dot.classList.remove('disconnected');
+                text.textContent = 'Connected';
+            } else {
+                dot.classList.add('disconnected');
+                text.textContent = 'Disconnected';
+            }
+        }
+
+        function updateLoadingIndicator() {
+            const indicator = document.getElementById('loading-indicator');
+            const trackedCount = app.trackedArtists.size;
+
+            if (app.loading) {
+                const processed = Array.from(app.trackedArtists.values()).filter(a => a.audienceData).length;
+                indicator.textContent = `Fetching ${processed}/${trackedCount}...`;
+            } else {
+                indicator.textContent = '';
+            }
+        }
+
+        function updateStats() {
+            document.getElementById('total-artists').textContent = app.trackedArtists.size;
+
+            let totalGrowth = 0;
+            let count = 0;
+
+            app.trackedArtists.forEach(artist => {
+                const growth = calculateArtistGrowth(artist, 30);
+                if (!isNaN(growth)) {
+                    totalGrowth += growth;
+                    count++;
+                }
+            });
+
+            const avgGrowth = count > 0 ? (totalGrowth / count).toFixed(1) : 0;
+            document.getElementById('avg-growth').textContent = `${avgGrowth}%`;
+
+            let topGrower = null;
+            let topGrowthValue = -Infinity;
+
+            app.trackedArtists.forEach(artist => {
+                const growth = calculateArtistGrowth(artist, 30);
+                if (growth > topGrowthValue) {
+                    topGrowthValue = growth;
+                    topGrower = artist;
+                }
+            });
+
+            if (topGrower) {
+                document.getElementById('top-grower').textContent = topGrower.name;
+                document.getElementById('top-grower-detail').textContent = `+${topGrowthValue.toFixed(1)}%`;
+                document.getElementById('top-grower-detail').className = 'stat-detail positive';
+            } else {
+                document.getElementById('top-grower').textContent = '—';
+                document.getElementById('top-grower-detail').textContent = 'No data';
+            }
+
+            if (app.quotaRemaining !== null) {
+                document.getElementById('api-quota').textContent = formatNumber(app.quotaRemaining);
+                document.getElementById('quota-detail').textContent = 'Requests remaining';
+            }
+        }
+
+        function calculateArtistGrowth(artist, days) {
+            if (!artist.audienceData) return 0;
+
+            const spotifyGrowth = calculateGrowth(artist.audienceData.spotify, 'followerCount');
+            const youtubeGrowth = calculateGrowth(artist.audienceData.youtube, 'followerCount');
+            const tiktokGrowth = calculateGrowth(artist.audienceData.tiktok, 'followerCount');
+
+            const growthValues = [spotifyGrowth, youtubeGrowth, tiktokGrowth].filter(g => !isNaN(g));
+            if (growthValues.length === 0) return 0;
+
+            return growthValues.reduce((a, b) => a + b, 0) / growthValues.length;
+        }
+
+        function getLatestMetric(data, key) {
+            if (!data || data.length === 0) return 0;
+            const sorted = data.sort((a, b) => new Date(b.date) - new Date(a.date));
+            return sorted[0][key] || 0;
+        }
+
+        function getMetricDelta(data, key) {
+            if (!data || data.length < 2) return 0;
+
+            const sorted = data.sort((a, b) => new Date(a.date) - new Date(b.date));
+            const latest = sorted[sorted.length - 1][key] || 0;
+            const previous = sorted[Math.max(0, sorted.length - 8)][key] || latest;
+
+            return latest - previous;
+        }
+
+        async function addArtist(artistData, extraMeta = {}) {
+            if (app.trackedArtists.has(artistData.uuid)) {
+                return; // silently skip duplicates
+            }
+
+            // Flatten genres from Soundcharts nested format
+            let genres = artistData.genres || [];
+            if (genres.length > 0 && typeof genres[0] === 'object') {
+                genres = genres.flatMap(g => {
+                    const subs = g.sub || [];
+                    return subs.length > 0 ? subs.slice(0, 2) : [g.root || g];
+                });
+            }
+
+            app.trackedArtists.set(artistData.uuid, {
+                uuid: artistData.uuid,
+                name: artistData.name,
+                countryCode: artistData.countryCode || extraMeta.region || '',
+                genres,
+                careerStage: artistData.careerStage,
+                growthLevel: artistData.growthLevel,
+                imageUrl: artistData.imageUrl,
+                appUrl: artistData.appUrl,
+                role: extraMeta.role || 'artist',
+                seedRegion: extraMeta.region || null,
+                audienceData: null,
+                songs: null
+            });
+
+            updateStats();
+            renderTable();
+        }
+
+        async function fetchArtistData(uuid) {
+            const artist = app.trackedArtists.get(uuid);
+            if (!artist) return;
+
+            try {
+                const [spotify, youtube, tiktok, instagram, deezer, songs] = await Promise.all([
+                    getAudienceData(uuid, 'spotify'),
+                    getAudienceData(uuid, 'youtube'),
+                    getAudienceData(uuid, 'tiktok'),
+                    getAudienceData(uuid, 'instagram'),
+                    getAudienceData(uuid, 'deezer'),
+                    getSongs(uuid)
+                ]);
+
+                artist.audienceData = {
+                    spotify: spotify.items || [],
+                    youtube: youtube.items || [],
+                    tiktok: tiktok.items || [],
+                    instagram: instagram.items || [],
+                    deezer: deezer.items || []
+                };
+                artist.songs = songs.items || [];
+
+                renderTable();
+                updateStats();
+            } catch (error) {
+                console.error('Failed to fetch artist data:', error);
+            }
+        }
+
+        function renderTable() {
+            const tbody = document.getElementById('artists-table-body');
+            const countryFilter = document.getElementById('country-filter').value;
+            const sortBy = document.getElementById('sort-dropdown').value;
+
+            let artists = Array.from(app.trackedArtists.values());
+
+            if (countryFilter) {
+                artists = artists.filter(a => a.countryCode === countryFilter);
+            }
+
+            artists.sort((a, b) => {
+                switch (sortBy) {
+                    case 'spotify':
+                        const spotifyA = getLatestMetric(a.audienceData?.spotify, 'followerCount') || 0;
+                        const spotifyB = getLatestMetric(b.audienceData?.spotify, 'followerCount') || 0;
+                        return spotifyB - spotifyA;
+
+                    case 'youtube':
+                        const ytA = getLatestMetric(a.audienceData?.youtube, 'followerCount') || 0;
+                        const ytB = getLatestMetric(b.audienceData?.youtube, 'followerCount') || 0;
+                        return ytB - ytA;
+
+                    case 'tiktok':
+                        const ttA = getLatestMetric(a.audienceData?.tiktok, 'followerCount') || 0;
+                        const ttB = getLatestMetric(b.audienceData?.tiktok, 'followerCount') || 0;
+                        return ttB - ttA;
+
+                    case 'growth':
+                        const growthA = calculateArtistGrowth(a, app.currentPeriod);
+                        const growthB = calculateArtistGrowth(b, app.currentPeriod);
+                        return growthB - growthA;
+
+                    default:
+                        return 0;
+                }
+            });
+
+            if (artists.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="10" style="text-align: center; padding: 2rem; color: #9ca3af;">No artists found.</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = artists.map((artist, index) => {
+                const spotifyData = artist.audienceData?.spotify || [];
+                const youtubeData = artist.audienceData?.youtube || [];
+                const tiktokData = artist.audienceData?.tiktok || [];
+
+                const spotifyFollowers = getLatestMetric(spotifyData, 'followerCount');
+                const spotifyDelta = getMetricDelta(spotifyData, 'followerCount');
+
+                const youtubeFollowers = getLatestMetric(youtubeData, 'followerCount');
+                const youtubeDelta = getMetricDelta(youtubeData, 'followerCount');
+
+                const tiktokFollowers = getLatestMetric(tiktokData, 'followerCount');
+                const tiktokDelta = getMetricDelta(tiktokData, 'followerCount');
+
+                const growth = calculateArtistGrowth(artist, app.currentPeriod);
+
+                const stageClass = app.stageColors[artist.careerStage] || 'badge-emerging';
+                const growthClass = app.growthColors[artist.growthLevel] || 'badge-stable';
+
+                return `
+                    <tr data-uuid="${artist.uuid}" style="cursor: pointer;">
+                        <td class="checkbox-cell">
+                            <input type="checkbox" class="artist-checkbox" data-uuid="${artist.uuid}" onclick="event.stopPropagation()">
+                        </td>
+                        <td>${index + 1}</td>
+                        <td>
+                            <div class="artist-cell">
+                                <div class="artist-avatar">
+                                    <img src="${artist.imageUrl || 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect fill="%23333" width="100" height="100"/></svg>'}" alt="${artist.name}">
+                                </div>
+                                <div class="artist-info">
+                                    <div class="artist-name">${artist.name} ${artist.role === 'producer' ? '<span class="genre-tag" style="background:rgba(139,92,246,0.15);color:#a78bfa;margin-left:4px;">PRODUCER</span>' : ''}</div>
+                                    <div class="artist-meta">
+                                        <span class="country-flag">${app.countryFlags[artist.countryCode] || '🌍'}</span>
+                                        <div class="genre-tags">
+                                            ${(Array.isArray(artist.genres) ? artist.genres : []).slice(0, 2).map(g => typeof g === 'string' ? `<span class="genre-tag">${g}</span>` : `<span class="genre-tag">${g.root || g}</span>`).join('')}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="badge ${stageClass}">${artist.careerStage || 'N/A'}</span>
+                        </td>
+                        <td>
+                            <span class="badge ${growthClass}">${artist.growthLevel || 'N/A'}</span>
+                        </td>
+                        <td class="metric-cell">
+                            <span class="metric-value">${formatNumber(spotifyFollowers)}</span>
+                            <span class="metric-delta ${spotifyDelta >= 0 ? 'delta-positive' : 'delta-negative'}">
+                                ${spotifyDelta >= 0 ? '↑' : '↓'} ${formatNumber(Math.abs(spotifyDelta))}
+                            </span>
+                        </td>
+                        <td class="metric-cell">
+                            <span class="metric-value">${formatNumber(youtubeFollowers)}</span>
+                            <span class="metric-delta ${youtubeDelta >= 0 ? 'delta-positive' : 'delta-negative'}">
+                                ${youtubeDelta >= 0 ? '↑' : '↓'} ${formatNumber(Math.abs(youtubeDelta))}
+                            </span>
+                        </td>
+                        <td class="metric-cell">
+                            <span class="metric-value">${formatNumber(tiktokFollowers)}</span>
+                            <span class="metric-delta ${tiktokDelta >= 0 ? 'delta-positive' : 'delta-negative'}">
+                                ${tiktokDelta >= 0 ? '↑' : '↓'} ${formatNumber(Math.abs(tiktokDelta))}
+                            </span>
+                        </td>
+                        <td class="metric-cell">
+                            <span class="growth-value ${growth >= 0 ? 'growth-positive' : 'growth-negative'}">
+                                ${growth >= 0 ? '+' : ''}${growth.toFixed(1)}%
+                            </span>
+                        </td>
+                        <td style="text-align: center;">${artist.songs?.length || 0}</td>
+                    </tr>
+                `;
+            }).join('');
+
+            document.querySelectorAll('tbody tr').forEach(row => {
+                row.addEventListener('click', () => {
+                    const uuid = row.dataset.uuid;
+                    showDetail(uuid);
+                });
+            });
+
+            document.querySelectorAll('.artist-checkbox').forEach(checkbox => {
+                checkbox.addEventListener('change', updateCompareBar);
+            });
+
+            updateCompareBar();
+        }
+
+        function showDetail(uuid) {
+            const artist = app.trackedArtists.get(uuid);
+            if (!artist) return;
+
+            const spotifyData = artist.audienceData?.spotify || [];
+            const youtubeData = artist.audienceData?.youtube || [];
+            const tiktokData = artist.audienceData?.tiktok || [];
+            const instagramData = artist.audienceData?.instagram || [];
+
+            const spotifyGrowth = calculateGrowth(spotifyData, 'followerCount');
+            const youtubeGrowth = calculateGrowth(youtubeData, 'followerCount');
+            const tiktokGrowth = calculateGrowth(tiktokData, 'followerCount');
+
+            const content = document.getElementById('detail-content');
+
+            content.innerHTML = `
+                <div class="detail-artist-info">
+                    <div class="detail-avatar">
+                        <img src="${artist.imageUrl || 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect fill="%23333" width="100" height="100"/></svg>'}" alt="${artist.name}">
+                    </div>
+                    <div class="detail-artist-meta">
+                        <div class="detail-name">${artist.name}</div>
+                        <div class="detail-meta-row">
+                            <span class="country-flag">${app.countryFlags[artist.countryCode] || '🌍'}</span>
+                            <span>${artist.countryCode}</span>
+                        </div>
+                        <div class="detail-meta-row">
+                            <span class="badge ${app.stageColors[artist.careerStage] || 'badge-emerging'}">${artist.careerStage || 'N/A'}</span>
+                            <span class="badge ${app.growthColors[artist.growthLevel] || 'badge-stable'}">${artist.growthLevel || 'N/A'}</span>
+                        </div>
+                        ${artist.genres.length > 0 ? `
+                            <div class="detail-meta-row" style="gap: 0.25rem; flex-wrap: wrap;">
+                                ${artist.genres.map(g => `<span class="genre-tag">${g}</span>`).join('')}
+                            </div>
+                        ` : ''}
+                    </div>
+                </div>
+
+                <div class="detail-section">
+                    <div class="detail-section-title">Platform Metrics</div>
+                    <div class="metrics-grid">
+                        <div class="metric-box">
+                            <div class="metric-box-label">Spotify</div>
+                            <div class="metric-box-value">${formatNumber(getLatestMetric(spotifyData, 'followerCount'))}</div>
+                            <div class="metric-box-delta ${spotifyGrowth >= 0 ? 'positive' : 'negative'}">
+                                ${spotifyGrowth >= 0 ? '+' : ''}${spotifyGrowth.toFixed(1)}% growth
+                            </div>
+                        </div>
+                        <div class="metric-box">
+                            <div class="metric-box-label">YouTube</div>
+                            <div class="metric-box-value">${formatNumber(getLatestMetric(youtubeData, 'followerCount'))}</div>
+                            <div class="metric-box-delta ${youtubeGrowth >= 0 ? 'positive' : 'negative'}">
+                                ${youtubeGrowth >= 0 ? '+' : ''}${youtubeGrowth.toFixed(1)}% growth
+                            </div>
+                        </div>
+                        <div class="metric-box">
+                            <div class="metric-box-label">TikTok</div>
+                            <div class="metric-box-value">${formatNumber(getLatestMetric(tiktokData, 'followerCount'))}</div>
+                            <div class="metric-box-delta ${tiktokGrowth >= 0 ? 'positive' : 'negative'}">
+                                ${tiktokGrowth >= 0 ? '+' : ''}${tiktokGrowth.toFixed(1)}% growth
+                            </div>
+                        </div>
+                        <div class="metric-box">
+                            <div class="metric-box-label">Instagram</div>
+                            <div class="metric-box-value">${formatNumber(getLatestMetric(instagramData, 'followerCount'))}</div>
+                            <div class="metric-box-delta">Latest data</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="detail-section">
+                    <div class="detail-section-title">Growth Chart (30 Days)</div>
+                    <div class="chart-container">
+                        <canvas id="growth-chart" width="450" height="250"></canvas>
+                    </div>
+                </div>
+
+                ${artist.songs && artist.songs.length > 0 ? `
+                    <div class="detail-section">
+                        <div class="detail-section-title">Latest Songs</div>
+                        <div class="songs-list">
+                            ${artist.songs.slice(0, 5).map(song => `
+                                <div class="song-item">
+                                    <div class="song-image">
+                                        <img src="${song.imageUrl || 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect fill="%23333" width="100" height="100"/></svg>'}" alt="${song.name}">
+                                    </div>
+                                    <div class="song-info">
+                                        <div class="song-name">${song.name}</div>
+                                        <div class="song-credit">${song.creditName || artist.name}</div>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                ` : ''}
+
+                <div class="detail-section">
+                    <div class="detail-section-title">A&R Notes</div>
+                    <textarea class="notes-textarea" id="notes-textarea" placeholder="Add your notes about this artist..."></textarea>
+                </div>
+
+                <a href="${artist.appUrl}" target="_blank" class="detail-link">View on Soundcharts →</a>
+            `;
+
+            const savedNotes = localStorage.getItem(`notes_${uuid}`);
+            if (savedNotes) {
+                document.getElementById('notes-textarea').value = savedNotes;
+            }
+
+            document.getElementById('notes-textarea').addEventListener('change', (e) => {
+                localStorage.setItem(`notes_${uuid}`, e.target.value);
+            });
+
+            setTimeout(() => drawGrowthChart(artist), 0);
+
+            const panel = document.getElementById('detail-panel');
+            const overlay = document.getElementById('overlay');
+
+            panel.classList.add('active');
+            overlay.classList.add('active');
+        }
+
+        function drawGrowthChart(artist) {
+            const canvas = document.getElementById('growth-chart');
+            if (!canvas) return;
+
+            const ctx = canvas.getContext('2d');
+            const spotifyData = artist.audienceData?.spotify || [];
+            const youtubeData = artist.audienceData?.youtube || [];
+            const tiktokData = artist.audienceData?.tiktok || [];
+
+            const spotifyValues = spotifyData.map(d => d.followerCount || 0);
+            const youtubeValues = youtubeData.map(d => d.followerCount || 0);
+            const tiktokValues = tiktokData.map(d => d.followerCount || 0);
+
+            const maxSpotify = Math.max(...spotifyValues, 1);
+            const maxYoutube = Math.max(...youtubeValues, 1);
+            const maxTiktok = Math.max(...tiktokValues, 1);
+
+            const width = canvas.width;
+            const height = canvas.height;
+            const padding = 40;
+            const chartWidth = width - padding * 2;
+            const chartHeight = height - padding * 2;
+
+            ctx.fillStyle = '#1f1f27';
+            ctx.fillRect(0, 0, width, height);
+
+            ctx.strokeStyle = '#27272f';
+            ctx.lineWidth = 1;
+            for (let i = 0; i <= 4; i++) {
+                const y = padding + (chartHeight / 4) * i;
+                ctx.beginPath();
+                ctx.moveTo(padding, y);
+                ctx.lineTo(width - padding, y);
+                ctx.stroke();
+            }
+
+            ctx.strokeStyle = '#9ca3af';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(padding, padding);
+            ctx.lineTo(padding, height - padding);
+            ctx.lineTo(width - padding, height - padding);
+            ctx.stroke();
+
+            const drawLine = (values, color) => {
+                if (values.length < 2) return;
+                ctx.strokeStyle = color;
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+
+                for (let i = 0; i < values.length; i++) {
+                    const x = padding + (chartWidth / (values.length - 1)) * i;
+                    const y = height - padding - (values[i] / Math.max(...values, 1)) * chartHeight;
+                    if (i === 0) ctx.moveTo(x, y);
+                    else ctx.lineTo(x, y);
+                }
+                ctx.stroke();
+            };
+
+            drawLine(spotifyValues, '#1db954');
+            drawLine(youtubeValues, '#ff0000');
+            drawLine(tiktokValues, '#000000');
+
+            const legendY = 15;
+            const colors = ['#1db954', '#ff0000', '#000000'];
+            const labels = ['Spotify', 'YouTube', 'TikTok'];
+
+            labels.forEach((label, idx) => {
+                ctx.fillStyle = colors[idx];
+                ctx.fillRect(width - 140 + idx * 45, legendY, 8, 8);
+                ctx.fillStyle = '#9ca3af';
+                ctx.font = 'bold 12px sans-serif';
+                ctx.fillText(label, width - 135 + idx * 45, legendY + 10);
+            });
+        }
+
+        function closeDetail() {
+            const panel = document.getElementById('detail-panel');
+            const overlay = document.getElementById('overlay');
+
+            panel.classList.remove('active');
+            overlay.classList.remove('active');
+        }
+
+        function updateCompareBar() {
+            const selected = document.querySelectorAll('.artist-checkbox:checked');
+            app.selectedArtists.clear();
+
+            selected.forEach(checkbox => {
+                app.selectedArtists.add(checkbox.dataset.uuid);
+            });
+
+            const compareBar = document.getElementById('compare-bar');
+            const compareCount = document.getElementById('compare-count');
+
+            compareCount.textContent = selected.length;
+
+            if (selected.length >= 2) {
+                compareBar.classList.add('active');
+            } else {
+                compareBar.classList.remove('active');
+            }
+        }
+
+        function showCompare() {
+            if (app.selectedArtists.size < 2) return;
+
+            const artists = Array.from(app.selectedArtists)
+                .map(uuid => app.trackedArtists.get(uuid))
+                .filter(a => a);
+
+            const compareContent = document.getElementById('compare-content');
+
+            compareContent.innerHTML = artists.map(artist => {
+                const spotifyData = artist.audienceData?.spotify || [];
+                const youtubeData = artist.audienceData?.youtube || [];
+                const tiktokData = artist.audienceData?.tiktok || [];
+                const instagramData = artist.audienceData?.instagram || [];
+
+                const spotifyGrowth = calculateGrowth(spotifyData, 'followerCount');
+                const youtubeGrowth = calculateGrowth(youtubeData, 'followerCount');
+                const tiktokGrowth = calculateGrowth(tiktokData, 'followerCount');
+
+                return `
+                    <div class="compare-artist">
+                        <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem;">
+                            <img src="${artist.imageUrl || 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect fill="%23333" width="100" height="100"/></svg>'}" alt="${artist.name}" style="width: 60px; height: 60px; border-radius: 6px; object-fit: cover;">
+                            <div>
+                                <div style="font-weight: 700; color: #e5e7eb; font-size: 1.125rem;">${artist.name}</div>
+                                <div style="color: #9ca3af; font-size: 0.875rem;">${app.countryFlags[artist.countryCode] || '🌍'} ${artist.countryCode}</div>
+                            </div>
+                        </div>
+
+                        <div class="metrics-grid">
+                            <div class="metric-box">
+                                <div class="metric-box-label">Spotify</div>
+                                <div class="metric-box-value">${formatNumber(getLatestMetric(spotifyData, 'followerCount'))}</div>
+                                <div class="metric-box-delta">${spotifyGrowth >= 0 ? '+' : ''}${spotifyGrowth.toFixed(1)}%</div>
+                            </div>
+                            <div class="metric-box">
+                                <div class="metric-box-label">YouTube</div>
+                                <div class="metric-box-value">${formatNumber(getLatestMetric(youtubeData, 'followerCount'))}</div>
+                                <div class="metric-box-delta">${youtubeGrowth >= 0 ? '+' : ''}${youtubeGrowth.toFixed(1)}%</div>
+                            </div>
+                            <div class="metric-box">
+                                <div class="metric-box-label">TikTok</div>
+                                <div class="metric-box-value">${formatNumber(getLatestMetric(tiktokData, 'followerCount'))}</div>
+                                <div class="metric-box-delta">${tiktokGrowth >= 0 ? '+' : ''}${tiktokGrowth.toFixed(1)}%</div>
+                            </div>
+                            <div class="metric-box">
+                                <div class="metric-box-label">Instagram</div>
+                                <div class="metric-box-value">${formatNumber(getLatestMetric(instagramData, 'followerCount'))}</div>
+                                <div class="metric-box-delta">Current</div>
+                            </div>
+                        </div>
+
+                        <div style="margin-top: 1rem; padding: 1rem; background: #1f1f27; border-radius: 6px;">
+                            <div style="font-size: 0.75rem; font-weight: 600; text-transform: uppercase; color: #9ca3af; margin-bottom: 0.5rem;">Career Stage</div>
+                            <div style="font-size: 0.875rem; color: #e5e7eb;">${artist.careerStage || 'N/A'}</div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            const modal = document.getElementById('compare-modal');
+            modal.classList.add('active');
+        }
+
+        // Event Listeners
+        document.getElementById('search-btn').addEventListener('click', async () => {
+            const query = document.getElementById('search-input').value.trim();
+            if (!query) return;
+
+            app.loading = true;
+            updateLoadingIndicator();
+
+            try {
+                const result = await searchArtist(query);
+                if (result.items && result.items.length > 0) {
+                    const artist = result.items[0];
+                    await addArtist(artist, { role: 'producer' });
+                    await fetchArtistData(artist.uuid);
+                    document.getElementById('search-input').value = '';
+                } else {
+                    alert('Artist not found');
+                }
+            } catch (error) {
+                alert('Search failed: ' + error.message);
+            } finally {
+                app.loading = false;
+                updateLoadingIndicator();
+            }
+        });
+
+        document.getElementById('search-input').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                document.getElementById('search-btn').click();
+            }
+        });
+
+        document.getElementById('load-all-btn').addEventListener('click', async () => {
+            if (app.trackedArtists.size === 0) {
+                alert('No artists to load');
+                return;
+            }
+
+            app.loading = true;
+            updateLoadingIndicator();
+
+            try {
+                const artistsArray = Array.from(app.trackedArtists.keys());
+                for (const uuid of artistsArray) {
+                    await fetchArtistData(uuid);
+                }
+            } catch (error) {
+                alert('Failed to load data: ' + error.message);
+            } finally {
+                app.loading = false;
+                updateLoadingIndicator();
+            }
+        });
+
+        document.getElementById('country-filter').addEventListener('change', renderTable);
+        document.getElementById('sort-dropdown').addEventListener('change', renderTable);
+
+        document.getElementById('period-dropdown').addEventListener('change', (e) => {
+            app.currentPeriod = parseInt(e.target.value);
+            app.cache.forEach((value, key) => {
+                if (key.includes('_spotify_') || key.includes('_youtube_') ||
+                    key.includes('_tiktok_') || key.includes('_instagram_')) {
+                    app.cache.delete(key);
+                }
+            });
+            updateStats();
+            renderTable();
+        });
+
+        document.getElementById('detail-close').addEventListener('click', closeDetail);
+        document.getElementById('overlay').addEventListener('click', closeDetail);
+
+        document.getElementById('compare-btn').addEventListener('click', showCompare);
+        document.getElementById('compare-modal-close').addEventListener('click', () => {
+            document.getElementById('compare-modal').classList.remove('active');
+        });
+
+        document.getElementById('select-all-checkbox').addEventListener('change', (e) => {
+            document.querySelectorAll('.artist-checkbox').forEach(checkbox => {
+                checkbox.checked = e.target.checked;
+            });
+            updateCompareBar();
+        });
+
+        // Initialize
+        async function init() {
+            updateApiStatus(true);
+
+            app.loading = true;
+            updateLoadingIndicator();
+
+            try {
+                // Phase 1: Search all seed producers
+                let searchedCount = 0;
+                for (const seed of SEED_PRODUCERS) {
+                    try {
+                        const result = await searchArtist(seed.name);
+                        if (result.items && result.items.length > 0) {
+                            await addArtist(result.items[0], { role: seed.role, region: seed.region });
+                        }
+                        searchedCount++;
+                        document.getElementById('loading-indicator').textContent =
+                            `Searching ${searchedCount}/${SEED_PRODUCERS.length}...`;
+                    } catch (error) {
+                        console.warn(`Failed to search ${seed.name}:`, error);
+                    }
+                }
+
+                renderTable();
+
+                // Phase 2: Fetch audience data for ALL producers
+                const allUuids = Array.from(app.trackedArtists.keys());
+                let fetchedCount = 0;
+                for (const uuid of allUuids) {
+                    try {
+                        await fetchArtistData(uuid);
+                        fetchedCount++;
+                        document.getElementById('loading-indicator').textContent =
+                            `Loading data ${fetchedCount}/${allUuids.length}...`;
+                    } catch (error) {
+                        console.warn(`Failed to fetch data for ${uuid}:`, error);
+                    }
+                }
+            } catch (error) {
+                console.error('Initialization failed:', error);
+            } finally {
+                app.loading = false;
+                updateLoadingIndicator();
+                updateStats();
+            }
+        }
+
+        init();
+    </script>
+</body>
+</html>
