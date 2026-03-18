@@ -1,8 +1,4 @@
-// Vercel Serverless Function — Soundcharts API Proxy
-// Route: /api/sc/*  →  https://customer.api.soundcharts.com/api/v2/*
-
 export default async function handler(req, res) {
-    // CORS
     res.setHeader('Access-Control-Allow-Origin', '*');
     res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS');
     res.setHeader('Access-Control-Allow-Headers', '*');
@@ -11,15 +7,17 @@ export default async function handler(req, res) {
         return res.status(204).end();
     }
 
-    // Extract the path after /api/sc/
-    const scPath = req.query.path;
-    if (!scPath || scPath.length === 0) {
+    // Handle path - can be array (catch-all) or string (rewrite)
+    let scPath = req.query.path;
+    if (!scPath) {
         return res.status(400).json({ error: 'Missing path' });
     }
 
-    const fullPath = '/api/v2/' + scPath.join('/');
+    // Normalize: if array join it, if string use as-is
+    const pathStr = Array.isArray(scPath) ? scPath.join('/') : scPath;
+    const fullPath = '/api/v2/' + pathStr;
 
-    // Forward query params (except 'path' which is the catch-all)
+    // Forward query params (exclude 'path')
     const url = new URL(fullPath, 'https://customer.api.soundcharts.com');
     Object.entries(req.query).forEach(([key, value]) => {
         if (key !== 'path') {
@@ -39,7 +37,6 @@ export default async function handler(req, res) {
 
         const data = await response.json();
 
-        // Forward quota header
         const quota = response.headers.get('x-quota-remaining');
         if (quota) {
             res.setHeader('x-quota-remaining', quota);
@@ -47,7 +44,6 @@ export default async function handler(req, res) {
 
         return res.status(response.status).json(data);
     } catch (error) {
-        console.error('Proxy error:', error);
         return res.status(502).json({ error: 'Proxy failed', message: error.message });
     }
 }
